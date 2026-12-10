@@ -1,0 +1,348 @@
+{
+ "pid": 2471,
+ "code": "S1-PROTO-003",
+ "title": "会员列表原型：多条件筛选、排序与分群保存（WB-MEM-LIST /members）",
+ "engine_rel": "pkg/engine.py",
+ "render_rel": "pkg/render.py",
+ "extras": "extras",
+ "csv": "members_expected.csv",
+ "coverage_csv": "coverage.csv",
+ "md": "members_fields.md",
+ "id_col": "member_id",
+ "cols": [
+  "member_id",
+  "company",
+  "industry",
+  "level",
+  "status",
+  "owner",
+  "contract_end",
+  "interactions30",
+  "tags"
+ ],
+ "scale": "4 个统计项 / 7 个筛选项 / 8 个表格列 / 25 家虚构企业 / 每页 20 条 / 4 状态帧 / 9 帧画板截图",
+ "intro": "本包为「员工工作台 · 会员列表页 WB-MEM-LIST（/members）」的可点击原型：1440 宽中保真线框、单文件静态 HTML（断网双击可用）。含顶部 4 项统计条、7 个筛选项（行业 / 会员等级 / 入驻状态 / 合同到期月份 / 负责员工 / 标签多选 / 最近互动时间区间）、8 列表格（企业名称 / 行业 / 等级 / 负责员工 / 合同到期日 / 近 30 天互动次数 / 标签 / 操作）、按到期日与互动次数排序、每页 20 条分页，以及「保存为分群 → 命名 → 出现在左侧分群列表 → 可重命名与删除」的完整流程；四种状态帧齐备（无会员空态、筛选无结果空态、加载骨架、接口报错）。另附 9 张真实浏览器渲染的画板截图、元素清单与字段说明表、交互说明。全部数据为**虚构**。",
+ "coverage_title": "4 统计项 / 7 筛选项 / 8 表格列 覆盖对照",
+ "nondeterministic_note": "页面为静态 HTML，数据为脚本内固定常量，无随机、无外部请求、不读系统时间（基准日固定为 2026-03-02）；同一脚本在任何机器重跑产出字节级一致（已在 Windows 与 Ubuntu 两侧核对 sha256）。截图为浏览器渲染结果，用于人看，不参与校验和比对。",
+ "fiction": "25 家企业名称、负责员工姓名、标签均为虚构（统一以「示例」前缀与「示例产业园区」站点标识），合同编号、日期与全部数值均为虚构；不含真实企业与个人信息，交付物中不出现客户名称。",
+ "rules": [
+  "页面编号 WB-MEM-LIST，路径 /members，1440 宽画板，中保真线框。",
+  "顶部统计条 4 项，名称与工单逐字一致：会员企业总数、本月新增、90 天内到期、沉睡会员数。",
+  "筛选区 7 项，名称与工单逐字一致：行业、会员等级、入驻状态、合同到期月份、负责员工、标签、最近互动时间。",
+  "会员等级三档：基础 / 成长 / 核心；入驻状态三档：在驻 / 已退租 / 意向。",
+  "表格 8 列，名称与工单逐字一致：企业名称、行业、等级、负责员工、合同到期日、近 30 天互动次数、标签、操作。",
+  "排序支持「按到期日」与「按互动次数」两种，点击列头切换升/降序。",
+  "分页每页 20 条，共 25 家 → 2 页。",
+  "分群：当前筛选条件可「保存为分群」，命名后出现在左侧分群列表，可重命名与删除。",
+  "已选筛选条件以标签形式回显在表格上方，可逐个移除，也可「清空筛选」。",
+  "点击企业名称跳转会员 360 占位画板。",
+  "四种状态帧齐备：无会员空态（引导「导入会员」）、筛选无结果空态（含「清空筛选」）、加载骨架、接口报错（含错误编号与重试）。",
+  "统计值一律由 25 家样例数据派生：会员企业总数=25、本月新增=合同起始月为本月的家数、90 天内到期=距基准日 ≤90 天的家数、沉睡会员数=近 30 天互动次数为 0 的家数。",
+  "基准日固定为 2026-03-02，不读系统时间，保证产物可复现。"
+ ],
+ "pages": [
+  {
+   "id": "main",
+   "title": "主画板：4 项统计 + 7 个筛选 + 8 列表格（第 1 页 20 条）",
+   "frame": "main"
+  },
+  {
+   "id": "sorted",
+   "title": "交互态：按「近 30 天互动次数」降序后的表格",
+   "frame": "sorted"
+  },
+  {
+   "id": "filtered",
+   "title": "交互态：行业=信息技术 + 等级=核心 筛选后，已选条件以标签回显在表格上方",
+   "frame": "filtered"
+  },
+  {
+   "id": "group_save",
+   "title": "交互态：点「保存为分群」后的命名对话框",
+   "frame": "group_save"
+  },
+  {
+   "id": "group_saved",
+   "title": "交互态：命名「核心信息技术」后出现在左侧分群列表",
+   "frame": "group_saved"
+  },
+  {
+   "id": "empty",
+   "title": "空态：无任何会员，引导「导入会员」",
+   "frame": "empty"
+  },
+  {
+   "id": "noresult",
+   "title": "空态：筛选无结果，含「清空筛选」按钮",
+   "frame": "noresult"
+  },
+  {
+   "id": "loading",
+   "title": "加载态：表格骨架屏",
+   "frame": "loading"
+  },
+  {
+   "id": "error",
+   "title": "报错态：接口 500，显示错误编号与重试按钮",
+   "frame": "error"
+  }
+ ],
+ "states": [
+  "empty",
+  "noresult",
+  "loading",
+  "error"
+ ],
+ "shots": [
+  [
+   "main",
+   "shots/01_main.png",
+   1440,
+   1400
+  ],
+  [
+   "sorted",
+   "shots/02_sorted.png",
+   1440,
+   1400
+  ],
+  [
+   "filtered",
+   "shots/03_filtered.png",
+   1440,
+   1400
+  ],
+  [
+   "group_save",
+   "shots/04_group_save.png",
+   1440,
+   900
+  ],
+  [
+   "group_saved",
+   "shots/05_group_saved.png",
+   1440,
+   1400
+  ],
+  [
+   "empty",
+   "shots/06_empty.png",
+   1440,
+   600
+  ],
+  [
+   "noresult",
+   "shots/07_noresult.png",
+   1440,
+   700
+  ],
+  [
+   "loading",
+   "shots/08_loading.png",
+   1440,
+   700
+  ],
+  [
+   "error",
+   "shots/09_error.png",
+   1440,
+   600
+  ]
+ ],
+ "interactions": [
+  {
+   "id": "I1",
+   "trigger": "勾选任意筛选项",
+   "effect": "表格按条件重算，已选条件以标签回显在表格上方"
+  },
+  {
+   "id": "I2",
+   "trigger": "点击已选条件标签上的 ×",
+   "effect": "移除该条件并重算表格"
+  },
+  {
+   "id": "I3",
+   "trigger": "点击「保存为分群」并输入名称",
+   "effect": "左侧分群列表新增该分群，名称即输入值"
+  },
+  {
+   "id": "I4",
+   "trigger": "点击分群条目的重命名 / 删除",
+   "effect": "就地改名或从列表移除"
+  },
+  {
+   "id": "I5",
+   "trigger": "点击「近 30 天互动次数」列头",
+   "effect": "按互动次数降序排列"
+  },
+  {
+   "id": "I6",
+   "trigger": "点击「合同到期日」列头",
+   "effect": "按到期日升序排列"
+  },
+  {
+   "id": "I7",
+   "trigger": "点击企业名称",
+   "effect": "跳转会员 360 占位画板"
+  },
+  {
+   "id": "I8",
+   "trigger": "筛选结果为空",
+   "effect": "显示筛选无结果空态，含「清空筛选」按钮"
+  }
+ ],
+ "mutations": [
+  [
+   "M1 统计条删一项（沉睡会员数）",
+   "pkg/engine.py",
+   "STAT_LABELS = [\"会员企业总数\", \"本月新增\", \"90 天内到期\", \"沉睡会员数\"]",
+   "STAT_LABELS = [\"会员企业总数\", \"本月新增\", \"90 天内到期\"]"
+  ],
+  [
+   "M2 筛选项改一个字（入驻状态→入住状态）",
+   "pkg/engine.py",
+   "FILTER_LABELS = [\"行业\", \"会员等级\", \"入驻状态\", \"合同到期月份\",",
+   "FILTER_LABELS = [\"行业\", \"会员等级\", \"入住状态\", \"合同到期月份\","
+  ],
+  [
+   "M3 表格列名改一个字（近 30 天互动次数）",
+   "pkg/engine.py",
+   "COLS = [\"企业名称\", \"行业\", \"等级\", \"负责员工\", \"合同到期日\",\n        \"近 30 天互动次数\", \"标签\", \"操作\"]",
+   "COLS = [\"企业名称\", \"行业\", \"等级\", \"负责员工\", \"合同到期日\",\n        \"近30天互动次数\", \"标签\", \"操作\"]"
+  ],
+  [
+   "M4 每页条数 20 改 25（分页失效）",
+   "pkg/engine.py",
+   "PAGE_SIZE = 20",
+   "PAGE_SIZE = 25"
+  ],
+  [
+   "M5 空名也允许保存",
+   "pkg/engine.py",
+   "    if not name or not name.strip():\n        raise ValueError(\"分群名称不能为空\")",
+   "    if False:\n        raise ValueError(\"分群名称不能为空\")"
+  ],
+  [
+   "M6 无结果空态误用「导入会员」",
+   "pkg/page.py",
+   "'<button class=\"btn\" id=\"btnClear2\">清空筛选</button></div>')",
+   "'<button class=\"btn\" id=\"btnClear2\">导入会员</button></div>')"
+  ],
+  [
+   "M7 加载态改为渲染真实表格",
+   "pkg/page.py",
+   "    if frame == \"loading\":",
+   "    if frame == \"__never__\":"
+  ],
+  [
+   "M8 企业名去掉「示例」前缀",
+   "pkg/engine.py",
+   "(\"MB-001\", \"示例科技有限公司\",",
+   "(\"MB-001\", \"某某科技有限公司\","
+  ],
+  [
+   "M9 分页截断（第 2 页永远返回第 1 页）",
+   "pkg/engine.py",
+   "    return rows[(page - 1) * size: page * size]",
+   "    return rows[:size]"
+  ],
+  [
+   "M10 保存按钮不再置 disabled",
+   "pkg/page.py",
+   "'<button class=\"btn\" id=\"btnDoSaveGroup\" disabled>保存</button>'",
+   "'<button class=\"btn\" id=\"btnDoSaveGroup\">保存</button>'"
+  ],
+  [
+   "M11 无会员空态去掉「导入会员」按钮",
+   "pkg/page.py",
+   "'<button class=\"btn\" id=\"btnImport\">导入会员</button></div>')",
+   "'<button class=\"btn\" id=\"btnImport\">新建会员</button></div>')"
+  ],
+  [
+   "M12 报错态去掉错误编号",
+   "pkg/page.py",
+   "ERROR_CODE = \"E-MEM-500\"",
+   "ERROR_CODE = \"\""
+  ]
+ ],
+ "acs": [
+  [
+   "AC1",
+   "画板中可见 4 个统计项、7 个筛选项与 8 个表格列，名称与本单一致",
+   "① 从渲染后 HTML 切出统计条，断言 label 序列与本单逐字逐序相等（4 个：会员企业总数／本月新增／90 天内到期／沉睡会员数）；② 从 filters 区块切出全部 <label>，断言 7 个名称逐字相等；③ 从 <thead> 切出 <th>，去掉排序箭头后断言 8 列名逐字相等；④ 三条各配一处反向（改名一字／多一项／多一列）必须判不等，证明断言有判别力",
+   "python tools/verify.py   # 看 [AC1] 6 条",
+   [
+    "[PASS] [AC1]",
+    "[FAIL] [AC1]"
+   ]
+  ],
+  [
+   "AC2",
+   "可点击完成「设置筛选 → 保存为分群 → 分群出现在左侧列表」流程（附录屏）",
+   "① 引擎层断言保存／重命名／删除三种操作都可执行、重名被拒、空名被拒；② 结构层断言 group_save 帧对话框存在且空名时保存按钮带 disabled、group_saved 帧左侧列表含该条目且带改名／删除入口；③ 真浏览器（Chromium）重跑一遍点击流：选「信息技术+核心」后 data-filtered-rows 必须由 20 变 2（证明确实重算了表格而不是只换标签文字）、输入名称后禁用解除但 data-saved-group 仍为空（证明没提前落库）、点保存后左侧列表出现该名称且对话框关闭",
+   "python tools/verify.py   # 看 [AC2] 与 [AC2-浏览器]；点击流截图在 docs/shots/clickflow/",
+   [
+    "[PASS] [AC2]",
+    "[FAIL] [AC2]",
+    "[PASS] [AC2-浏览器]",
+    "[FAIL] [AC2-浏览器]",
+    "[SKIP] [AC2-浏览器]"
+   ]
+  ],
+  [
+   "AC3",
+   "无会员空态与筛选无结果空态分别有画板，后者含「清空筛选」按钮",
+   "① 断言 empty 帧含 emptyAll 区块与「导入会员」按钮；② 断言 noresult 帧含 emptyNoResult 区块与「清空筛选」按钮；③ 断言两帧 HTML 不相等且「导入会员」只出现在 empty（排除同一帧充当两种）；④ 反向断言 noresult 帧内「导入会员」命中数为 0；⑤ 加载态断言骨架行 ≥6 且 tbody 数据行 = 0（排除假加载）；⑥ 报错态断言含错误编号 E-MEM-500 与重试按钮",
+   "python tools/verify.py   # 看 [AC3] 7 条",
+   [
+    "[PASS] [AC3]",
+    "[FAIL] [AC3]"
+   ]
+  ],
+  [
+   "AC4",
+   "样例数据不少于 25 家企业，名称均为虚构",
+   "① 断言数据层 25 家；② 断言主画板渲染 20 行 + 第 2 页 5 行 = 25（分页不漏行）；③ 断言全部企业名以「示例」开头，异常清单必须为空；④ 反向构造一个真实风格名称，断言该判据必须报出 1 条（不是恒真）；⑤ 第二条独立路径：从渲染后 tbody 取出的 20 个名称与数据层前 20 条逐字比对（不复用同一段取值代码）",
+   "python tools/verify.py   # 看 [AC4] 5 条",
+   [
+    "[PASS] [AC4]",
+    "[FAIL] [AC4]"
+   ]
+  ]
+ ],
+ "deliverables": [
+  [
+   "docs/index.html",
+   "单文件可点击原型（4 统计 + 7 筛选 + 8 列表格 + 左侧分群 + 四种状态帧），零外链，断网双击可用"
+  ],
+  [
+   "docs/INTERACTION.md",
+   "交互说明（8 个交互点、四种状态帧、AC2 点击流 4 步记录、9 帧画板清单、截图生成方式）"
+  ],
+  [
+   "docs/shots/",
+   "9 张画板截图 + clickflow/ 下 4 张点击流截图 + 10_clickflow.gif（真实浏览器渲染）"
+  ],
+  [
+   "docs/members_fields.md",
+   "元素清单与字段说明表（统计口径、7 个筛选项、8 列取值来源、排序分页、25 家逐条）"
+  ],
+  [
+   "docs/members_expected.csv",
+   "CSV 期望值（25 家 × 9 列，供买家核对表格数字）"
+  ],
+  [
+   "docs/coverage.csv",
+   "行业与样例覆盖对照表"
+  ]
+ ],
+ "deps": [
+  "Python 3.11+（标准库即可跑 gen / verify / pytest / mutate）",
+  "可选：Playwright + Chromium —— 仅 `tools/gen.py` 的截图与点击流、以及 verify 的 `[AC2-浏览器]` 五项需要；缺它时 verify 记 SKIP 而不是 PASS",
+  "可选：Pillow —— 仅用于把点击流 4 帧合成 GIF"
+ ],
+ "gates": [
+  "默认模式（买家复跑）：缺浏览器时 `[AC2-浏览器]` 记 SKIP，SUMMARY 里单独报数，不计入通过",
+  "严格模式（我交付时自验）：`CLAWHUNT_REQUIRE_BROWSER=1 python tools/verify.py`，缺浏览器直接判 FAIL，绝不用 SKIP 冒充通过"
+ ]
+}
