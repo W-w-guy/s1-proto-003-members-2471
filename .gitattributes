@@ -1,0 +1,7 @@
+# 全仓文本一律 LF：买家在 Linux clone 后要能通过 SHA256SUMS 校验。
+# 不写这条时 Windows 侧 core.autocrlf=true 会在 checkout 时把 LF 变 CRLF，
+# 于是 sha256sum -c 全表 FAILED（#2584 实测踩过）。
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.zip binary
