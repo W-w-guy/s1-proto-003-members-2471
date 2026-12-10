@@ -30,7 +30,7 @@
 [PASS] [交付物] 交互说明 Markdown（docs/INTERACTION.md） 存在=True 字节=4455（阈值 200）
 [PASS] [交付物] 无会员空态截图（docs/shots/06_empty.png） 存在=True 字节=69569（阈值 1000）
 [PASS] [交付物] 筛选无结果空态截图（docs/shots/07_noresult.png） 存在=True 字节=75813（阈值 1000）
-[PASS] [交付物] 加载态截图（docs/shots/08_loading.png） 存在=True 字节=63669（阈值 1000）
+[PASS] [交付物] 加载态截图（docs/shots/08_loading.png） 存在=True 字节=63655（阈值 1000）
 [PASS] [交付物] 报错态截图（docs/shots/09_error.png） 存在=True 字节=68485（阈值 1000）
 
 [PASS] [AC2-浏览器] 设置筛选后表格行数真的减少 点击前 data-filtered-rows=None，选「信息技术+核心」后=2（期望 2，不是只换标签文字）

@@ -1,0 +1,22 @@
+[ OK ] shot 01_main.png                  edge 240874 bytes
+[ OK ] shot 02_sorted.png                edge 243372 bytes
+[ OK ] shot 03_filtered.png              edge 97013 bytes
+[ OK ] shot 04_group_save.png            edge 91537 bytes
+[ OK ] shot 05_group_saved.png           edge 99585 bytes
+[ OK ] shot 06_empty.png                 edge 69569 bytes
+[ OK ] shot 07_noresult.png              edge 75813 bytes
+[ OK ] shot 08_loading.png               edge 63655 bytes
+[ OK ] shot 09_error.png                 edge 68485 bytes
+SHOTS 9/9 成功
+CLICKFLOW 4/4 步成功
+  [ OK ] s1_set_filter    筛选后行数 2（期望 2）｜已选条件：已选条件： 行业：信息技术 × 会员等级：核心 × 清空筛选
+  [ OK ] s2_open_dialog   对话框已弹出，data-action=group-save-dialog，空名称时保存按钮 disabled=True
+  [ OK ] s3_type_name     输入后 data-name-ok=1、保存禁用=False、此时尚未落库(data-saved-group=None)
+  [ OK ] s4_saved         左侧分群列表=['全部会员', '核心信息技术'] ｜ 对话框已关闭=True ｜ data-saved-group=核心信息技术
+[ OK ] clickflow gif 4 frames 146932 bytes
+WROTE docs/index.html 31680 bytes
+WROTE docs/INTERACTION.md 4455 bytes
+WROTE docs/members_expected.csv 2629 bytes
+WROTE docs/coverage.csv 373 bytes
+WROTE docs/members_fields.md 13873 bytes
+examples=25 categories=5
