@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""附加交付物：index.html（主原型）+ 9 张画板截图 + 点击流动画 + INTERACTION.md。
+"""附加交付物：index.html（主原型）+ 每帧独立 HTML（docs/frames/）+ 画板截图 + 点击流动画 + INTERACTION.md。
 
 截图与点击流全部由**真实浏览器**（Playwright / Chromium）渲染，不是绘图。
 无浏览器时明确报 UNAVAILABLE，绝不画假图冒充证据。
@@ -21,6 +21,7 @@ JOBS = [
     ("noresult",    "07_noresult.png",    1440, 700),
     ("loading",     "08_loading.png",     1440, 700),
     ("error",       "09_error.png",       1440, 600),
+    ("member360",   "11_member360.png",   1440, 800),
 ]
 
 CLICK_STEPS = [
@@ -125,8 +126,8 @@ def write_extras(docs):
     shotdir = os.path.join(docs, "shots")
     os.makedirs(shotdir, exist_ok=True)
 
-    # 2) 9 张画板截图（真浏览器）
-    tmpdir = os.path.join(docs, "_frames")
+    # 2) 画板截图（真浏览器）+ 每帧独立 HTML（进包）
+    tmpdir = os.path.join(docs, "frames")   # ★ 进交付包：每帧独立 HTML，断网双击可开
     os.makedirs(tmpdir, exist_ok=True)
     jobs = []
     for frame, png, w, h in JOBS:
@@ -163,7 +164,7 @@ def write_extras(docs):
     # 4) INTERACTION.md
     L = ["# WB-MEM-LIST 会员列表原型 · 交互说明", "",
          "> 原型为单文件静态 HTML：`index.html`，断网双击即可打开，无任何外部依赖。",
-         "> 画板切换用查询参数 `?frame=xxx`（共 9 个画板），清单见文末。", "",
+         "> 画板切换用查询参数 `?frame=xxx`（共 10 个画板），清单见文末；每帧另有独立 HTML 在 `docs/frames/`。", "",
          "## 一、页面定位", "",
          "页面编号 **WB-MEM-LIST**，路径 **/members**，1440 宽中保真线框，",
          "属于「员工工作台」的会员管理入口：招商与运营人员在这里按行业、等级、",
@@ -176,7 +177,7 @@ def write_extras(docs):
         ["I4", "点分群条目的「改名」/「删除」", "就地改名或从列表移除", "05_group_saved.png"],
         ["I5", "点击「近 30 天互动次数」列头", "按互动次数降序排列", "02_sorted.png"],
         ["I6", "点击「合同到期日」列头", "按到期日升序排列", "01_main.png"],
-        ["I7", "点击企业名称", "跳转会员 360 占位画板", "（占位，见 index.html）"],
+        ["I7", "点击企业名称", "跳转会员 360 占位画板（真跳转：frames/f_member360.html?mid=<企业编号>，画板按 mid 显示该企业）", "11_member360.png"],
         ["I8", "筛选结果为空", "显示筛选无结果空态，含「清空筛选」按钮", "07_noresult.png"],
     ])
     L += ["", "## 三、状态帧（4 帧）", "",
@@ -197,13 +198,18 @@ def write_extras(docs):
           "## 五、排序与分页", "",
           "- 排序键两个：**按到期日**、**按互动次数**，点击列头切换升 / 降序；",
           "- 每页 **%d** 条，25 家样例 → 共 **%d** 页。" % (E.PAGE_SIZE, E.total_pages(E.RECORDS)),
-          "", "## 六、画板清单（9 帧）", "",
+          "", "## 六、画板清单（10 帧）", "",
           "| 序号 | 文件 | 内容 |", "| --- | --- | --- |"]
     L += ["| %d | `shots/%s` | %s |" % (i + 1, png, P.FRAME_TITLE[fr])
           for i, (fr, png, _, _) in enumerate(JOBS)]
-    L += ["", "## 七、截图生成方式（可复核）", "",
-          "9 张画板截图由 Edge / Chromium 无头渲染生成：", "", "```",
-          "msedge --headless --screenshot=shots/01_main.png --window-size=1440,1400 file:///.../docs/_frames/f_main.html",
+    L += ["", "## 七、会员 360 占位画板的跳转链路（交互 I7）", "",
+          "- 列表里每个企业名都是 `<a href=\"#\" data-goto360=\"MB-xxx\">`，由事件委托统一接管点击；",
+          "- 点击后真跳转到 `docs/frames/f_member360.html?mid=MB-xxx`，画板按 `mid` 显示**被点的那一家**（不是永远第 1 家）；",
+          "- 画板内有「← 返回会员列表」与「返回列表」两处入口，均真跳回 `frames/f_main.html`；",
+          "- 画板是占位：4 个档案分区各写「待建设」，顶部明示「本页为占位画板」，编辑按钮 disabled。",
+          "", "## 八、截图生成方式（可复核）", "",
+          "10 张画板截图由 Edge / Chromium 无头渲染生成：", "", "```",
+          "msedge --headless --screenshot=shots/01_main.png --window-size=1440,1400 file:///.../docs/frames/f_main.html",
           "```", "",
           "点击流 4 帧由 Playwright 驱动 Chromium 真点击后逐步截取，不是绘制的示意图。", ""]
     p3 = T.write_text(os.path.join(docs, "INTERACTION.md"), L)

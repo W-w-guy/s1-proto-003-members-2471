@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WB-MEM-LIST 会员列表原型</title>
+<style>
+
+*{box-sizing:border-box} body{margin:0;background:#0f172a;color:#e2e8f0;
+font:14px/1.6 -apple-system,"Segoe UI","Noto Sans CJK SC",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 24px 48px}
+h1{font-size:20px;margin:0 0 4px} .sub{color:#94a3b8;font-size:12px;margin-bottom:16px}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px}
+.card-h{font-weight:600;font-size:13px;border-bottom:1px solid #334155;padding-bottom:6px;margin-bottom:8px}
+.card.on{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12px}
+dt{color:#94a3b8} dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.bad{color:#f87171;font-weight:600} .ok{color:#34d399}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{border-bottom:1px solid #334155;padding:6px 8px;text-align:left}
+.tbl th{color:#94a3b8;font-weight:500;background:#16213b}
+.tbl tr.hot td{background:#7f1d1d55} .tbl tbody tr{cursor:pointer}
+.legend{list-style:none;display:flex;gap:14px;padding:0;margin:6px 0;font-size:12px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.s1{background:#dc2626}.s2{background:#f59e0b}.s3{background:#22d3ee}.s4{background:#34d399}
+.chart .axis{stroke:#334155} .chart .line{fill:none;stroke:#60a5fa;stroke-width:2}
+.chart .dot{fill:#60a5fa} .chart .dot-hot{fill:#ef4444} .chart .mk{fill:#f87171;font-size:11px}
+.sec{margin-top:22px} .sec h2{font-size:15px;margin:0 0 8px;padding-left:8px;border-left:3px solid #2563eb}
+.empty{padding:48px;text-align:center;color:#94a3b8;border:1px dashed #475569;border-radius:10px}
+.load{height:6px;background:#1e293b;border-radius:3px;overflow:hidden;margin:60px auto;width:280px}
+.load i{display:block;height:100%;width:40%;background:#2563eb;animation:m 1s infinite}
+@keyframes m{0%{margin-left:-40%}100%{margin-left:100%}}
+.err{padding:28px;border:1px solid #7f1d1d;background:#450a0a;border-radius:10px}
+.btn{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:12px}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center}
+.modal .box{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;width:420px}
+input,select,textarea{width:100%;background:#0f172a;border:1px solid #334155;color:#e2e8f0;
+border-radius:6px;padding:7px;font-size:12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.tag{background:#334155;border-radius:999px;padding:3px 10px;font-size:11px}
+
+.layout{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.side{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px}
+.side-h{font-weight:600;font-size:13px;margin-bottom:8px;color:#cbd5e1}
+.groups{list-style:none;margin:0;padding:0;font-size:12px}
+.gi{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer}
+.gi.on{background:#1d4ed8;color:#fff}
+.gn{flex:1} .gc{color:#94a3b8;font-size:11px}
+.gi.on .gc{color:#dbeafe}
+.gi-op{background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:11px;padding:0 2px}
+.side-note{margin-top:10px;font-size:11px;color:#64748b;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px 14px}
+.stat-l{color:#94a3b8;font-size:12px}
+.stat-v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.filters{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;
+background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:11px;color:#94a3b8}
+.multi{display:flex;flex-wrap:wrap;gap:3px;background:#0f172a;border:1px solid #334155;
+border-radius:6px;padding:4px;min-height:30px}
+.tg{font-size:10px;background:#334155;border-radius:999px;padding:2px 7px;cursor:pointer}
+.tg.on{background:#2563eb;color:#fff}
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;font-size:12px}
+.chips-h{color:#94a3b8} .chips-empty{color:#64748b}
+.chip{background:#1e40af;border-radius:999px;padding:3px 10px;display:inline-flex;gap:6px;align-items:center}
+.chip .x{background:transparent;border:0;color:#dbeafe;cursor:pointer;font-size:13px;line-height:1}
+.clear{background:transparent;border:1px solid #475569;color:#cbd5e1;border-radius:6px;
+padding:3px 10px;cursor:pointer;font-size:11px}
+.toolbar{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+.tb-gap{flex:1} .tb-h{font-size:11px;color:#94a3b8} .tb-right{font-size:11px;color:#94a3b8}
+.sbtn{background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:6px;
+padding:5px 10px;cursor:pointer;font-size:11px}
+.sbtn.on{border-color:#2563eb;color:#fff;background:#1d4ed8}
+.tbl th.sortable{cursor:pointer;user-select:none}
+.tbl th.sorted{color:#93c5fd}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td.c-name a{color:#93c5fd;text-decoration:none}
+.lv{font-size:10px;border-radius:999px;padding:2px 7px}
+.lv-核心{background:#7c2d12;color:#fdba74}
+.lv-成长{background:#1e3a8a;color:#93c5fd}
+.lv-基础{background:#334155;color:#cbd5e1}
+.ops .op{background:transparent;border:1px solid #475569;color:#cbd5e1;border-radius:5px;
+padding:2px 7px;font-size:10px;cursor:pointer;margin-right:4px}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px}
+.pg-info{color:#94a3b8}
+.pg{background:#1e293b;border:1px solid #334155;color:#cbd5e1;border-radius:6px;
+padding:4px 10px;margin-left:4px;cursor:pointer;font-size:11px}
+.pg.on{background:#1d4ed8;border-color:#2563eb;color:#fff}
+.pg[disabled]{opacity:.45;cursor:not-allowed}
+.skeleton{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px}
+.sk-row{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:8px}
+.sk-row i{display:block;height:12px;background:#334155;border-radius:3px;animation:p 1.2s infinite}
+@keyframes p{0%,100%{opacity:.45}50%{opacity:.9}}
+.sk-note{text-align:center;color:#94a3b8;font-size:12px;margin-top:10px}
+.btn.ghost{background:#475569}
+
+</style></head>
+<body>
+<div class="wrap">
+<h1>员工工作台 · 会员列表（WB-MEM-LIST）</h1>
+<div class="sub">路径 /members ｜ 1440 宽中保真线框 ｜ 数据全部虚构</div>
+<div class="layout">
+<aside class="side" id="sideGroups">
+<div class="side-h">分群</div>
+<ul class="groups" id="groupList">
+<li class="gi on" data-group="全部会员"><span class="gn">全部会员</span><span class="gc">25</span></li>
+</ul>
+<div class="side-note">当前筛选条件可「保存为分群」，命名后出现在上方列表，可重命名与删除。</div>
+</aside>
+<main class="main">
+<div class="stats" id="stats">
+<div class="stat"><div class="stat-l">会员企业总数</div><div class="stat-v">25</div></div>
+<div class="stat"><div class="stat-l">本月新增</div><div class="stat-v">3</div></div>
+<div class="stat"><div class="stat-l">90 天内到期</div><div class="stat-v">4</div></div>
+<div class="stat"><div class="stat-l">沉睡会员数</div><div class="stat-v">5</div></div>
+</div>
+<div class="filters" id="filters">
+<div class="f"><label for="f-industry">行业</label><select id="f-industry" data-filter="行业">
+<option value="">全部</option>
+<option>信息技术</option>
+<option>生物医药</option>
+<option>智能制造</option>
+<option>现代物流</option>
+<option>专业服务</option>
+</select></div>
+<div class="f"><label for="f-level">会员等级</label><select id="f-level" data-filter="会员等级">
+<option value="">全部</option>
+<option>基础</option>
+<option>成长</option>
+<option>核心</option>
+</select></div>
+<div class="f"><label for="f-status">入驻状态</label><select id="f-status" data-filter="入驻状态">
+<option value="">全部</option>
+<option>在驻</option>
+<option>已退租</option>
+<option>意向</option>
+</select></div>
+<div class="f"><label for="f-month">合同到期月份</label><select id="f-month" data-filter="合同到期月份">
+<option value="">全部</option>
+<option>2025-08</option>
+<option>2025-09</option>
+<option>2025-11</option>
+<option>2026-03</option>
+<option>2026-04</option>
+<option>2026-05</option>
+<option>2026-06</option>
+<option>2026-07</option>
+<option>2026-08</option>
+<option>2026-09</option>
+<option>2026-10</option>
+<option>2026-12</option>
+<option>2027-01</option>
+<option>2027-02</option>
+<option>2027-03</option>
+<option>2027-05</option>
+<option>2027-11</option>
+</select></div>
+<div class="f"><label for="f-owner">负责员工</label><select id="f-owner" data-filter="负责员工">
+<option value="">全部</option>
+<option>业务员 A</option>
+<option>业务员 B</option>
+<option>业务员 C</option>
+<option>业务员 D</option>
+</select></div>
+<div class="f"><label>标签</label><div class="multi" id="f-tags" data-filter="标签">
+<span class="tg" data-tag="重点客户">重点客户</span>
+<span class="tg" data-tag="新签">新签</span>
+<span class="tg" data-tag="续约中">续约中</span>
+<span class="tg" data-tag="高潜力">高潜力</span>
+<span class="tg" data-tag="需回访">需回访</span>
+</div></div>
+<div class="f"><label for="f-recent">最近互动时间</label><select id="f-recent" data-filter="最近互动时间">
+<option value="">全部</option>
+<option>7 天内</option>
+<option>8-30 天</option>
+<option>30 天以上</option>
+<option>无互动</option>
+</select></div>
+</div>
+<div class="chips" id="chips">
+<span class="chips-empty">已选条件：（无，当前显示全部会员）</span>
+</div>
+<div class="toolbar" id="toolbar">
+<button class="btn" id="btnSaveGroup">保存为分群</button>
+<span class="tb-gap"></span>
+<span class="tb-h">排序</span>
+<button class="sbtn on" data-sort="到期日">按到期日</button>
+<button class="sbtn" data-sort="互动次数">按互动次数</button>
+<span class="tb-right">当前 25 条</span>
+</div>
+<table class="tbl" id="tblMembers">
+<thead><tr>
+<th class="" data-col="企业名称">企业名称</th>
+<th class="" data-col="行业">行业</th>
+<th class="" data-col="等级">等级</th>
+<th class="" data-col="负责员工">负责员工</th>
+<th class="sortable sorted" data-col="合同到期日">合同到期日 ↑</th>
+<th class="sortable" data-col="近 30 天互动次数">近 30 天互动次数</th>
+<th class="" data-col="标签">标签</th>
+<th class="" data-col="操作">操作</th>
+</tr></thead>
+<tbody>
+<tr data-mid="MB-021">
+<td class="c-name"><a href="#" data-goto360="MB-021">示例快递服务有限公司</a></td>
+<td>现代物流</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 D</td>
+<td>2025-08-31</td>
+<td class="num">0</td>
+<td>需回访</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-014">
+<td class="c-name"><a href="#" data-goto360="MB-014">示例机械加工有限公司</a></td>
+<td>智能制造</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 C</td>
+<td>2025-09-30</td>
+<td class="num">1</td>
+<td>—</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-006">
+<td class="c-name"><a href="#" data-goto360="MB-006">示例软件外包有限公司</a></td>
+<td>信息技术</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 C</td>
+<td>2025-11-30</td>
+<td class="num">2</td>
+<td>—</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-012">
+<td class="c-name"><a href="#" data-goto360="MB-012">示例精密制造有限公司</a></td>
+<td>智能制造</td>
+<td><span class="lv lv-核心">核心</span></td>
+<td>业务员 A</td>
+<td>2026-03-20</td>
+<td class="num">21</td>
+<td>重点客户 / 续约中</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-005">
+<td class="c-name"><a href="#" data-goto360="MB-005">示例数据服务有限公司</a></td>
+<td>信息技术</td>
+<td><span class="lv lv-核心">核心</span></td>
+<td>业务员 C</td>
+<td>2026-04-10</td>
+<td class="num">24</td>
+<td>重点客户</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-018">
+<td class="c-name"><a href="#" data-goto360="MB-018">示例仓储管理有限公司</a></td>
+<td>现代物流</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 B</td>
+<td>2026-05-15</td>
+<td class="num">4</td>
+<td>续约中</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-009">
+<td class="c-name"><a href="#" data-goto360="MB-009">示例医药研发有限公司</a></td>
+<td>生物医药</td>
+<td><span class="lv lv-核心">核心</span></td>
+<td>业务员 C</td>
+<td>2026-05-30</td>
+<td class="num">27</td>
+<td>重点客户</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-016">
+<td class="c-name"><a href="#" data-goto360="MB-016">示例模具设计有限公司</a></td>
+<td>智能制造</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 D</td>
+<td>2026-06-30</td>
+<td class="num">0</td>
+<td>—</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-013">
+<td class="c-name"><a href="#" data-goto360="MB-013">示例工业自动化有限公司</a></td>
+<td>智能制造</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 B</td>
+<td>2026-07-31</td>
+<td class="num">9</td>
+<td>高潜力</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-002">
+<td class="c-name"><a href="#" data-goto360="MB-002">示例信息技术有限公司</a></td>
+<td>信息技术</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 A</td>
+<td>2026-08-31</td>
+<td class="num">18</td>
+<td>高潜力</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-025">
+<td class="c-name"><a href="#" data-goto360="MB-025">示例人力资源有限公司</a></td>
+<td>专业服务</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 D</td>
+<td>2026-09-14</td>
+<td class="num">6</td>
+<td>续约中</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-017">
+<td class="c-name"><a href="#" data-goto360="MB-017">示例物流服务有限公司</a></td>
+<td>现代物流</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 A</td>
+<td>2026-09-30</td>
+<td class="num">8</td>
+<td>高潜力</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-004">
+<td class="c-name"><a href="#" data-goto360="MB-004">示例云计算服务有限公司</a></td>
+<td>信息技术</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 B</td>
+<td>2026-10-31</td>
+<td class="num">0</td>
+<td>需回访</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-008">
+<td class="c-name"><a href="#" data-goto360="MB-008">示例医疗器械有限公司</a></td>
+<td>生物医药</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 B</td>
+<td>2026-12-31</td>
+<td class="num">15</td>
+<td>续约中</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-010">
+<td class="c-name"><a href="#" data-goto360="MB-010">示例健康管理有限公司</a></td>
+<td>生物医药</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 D</td>
+<td>2026-12-31</td>
+<td class="num">0</td>
+<td>需回访</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-015">
+<td class="c-name"><a href="#" data-goto360="MB-015">示例电子元件有限公司</a></td>
+<td>智能制造</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 C</td>
+<td>2027-01-31</td>
+<td class="num">13</td>
+<td>续约中</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-024">
+<td class="c-name"><a href="#" data-goto360="MB-024">示例律师事务所</a></td>
+<td>专业服务</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 C</td>
+<td>2027-01-31</td>
+<td class="num">0</td>
+<td>需回访 / 高潜力</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-003">
+<td class="c-name"><a href="#" data-goto360="MB-003">示例智能系统有限公司</a></td>
+<td>信息技术</td>
+<td><span class="lv lv-基础">基础</span></td>
+<td>业务员 B</td>
+<td>2027-02-28</td>
+<td class="num">12</td>
+<td>新签</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-019">
+<td class="c-name"><a href="#" data-goto360="MB-019">示例供应链有限公司</a></td>
+<td>现代物流</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 C</td>
+<td>2027-02-28</td>
+<td class="num">7</td>
+<td>高潜力</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+<tr data-mid="MB-011">
+<td class="c-name"><a href="#" data-goto360="MB-011">示例基因检测有限公司</a></td>
+<td>生物医药</td>
+<td><span class="lv lv-成长">成长</span></td>
+<td>业务员 D</td>
+<td>2027-03-02</td>
+<td class="num">3</td>
+<td>新签 / 高潜力</td>
+<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>
+</tr>
+</tbody></table>
+<div class="pager" id="pager">
+<span class="pg-info">共 25 条 ｜ 每页 20 条 ｜ 第 1/2 页</span>
+<span class="pg-btns">
+<button class="pg" disabled>&lt; 上一页</button>
+<button class="pg on">1</button>
+<button class="pg">2</button>
+<button class="pg">下一页 &gt;</button>
+</span></div>
+</main></div></div>
+<script>window.__DATA__ = {"frame": "main", "state": {"sel": {}, "sort": "到期日", "desc": false, "page": 1, "groups": []}, "cols": ["企业名称", "行业", "等级", "负责员工", "合同到期日", "近 30 天互动次数", "标签", "操作"], "filterLabels": ["行业", "会员等级", "入驻状态", "合同到期月份", "负责员工", "标签", "最近互动时间"], "statLabels": ["会员企业总数", "本月新增", "90 天内到期", "沉睡会员数"], "total": 25, "pageSize": 20, "rows": [{"mid": "MB-001", "name": "示例科技有限公司", "industry": "信息技术", "level": "核心", "status": "在驻", "owner": "业务员 A", "end": "2027-05-31", "inter": 36, "tags": ["重点客户", "续约中"]}, {"mid": "MB-002", "name": "示例信息技术有限公司", "industry": "信息技术", "level": "成长", "status": "在驻", "owner": "业务员 A", "end": "2026-08-31", "inter": 18, "tags": ["高潜力"]}, {"mid": "MB-003", "name": "示例智能系统有限公司", "industry": "信息技术", "level": "基础", "status": "在驻", "owner": "业务员 B", "end": "2027-02-28", "inter": 12, "tags": ["新签"]}, {"mid": "MB-004", "name": "示例云计算服务有限公司", "industry": "信息技术", "level": "成长", "status": "在驻", "owner": "业务员 B", "end": "2026-10-31", "inter": 0, "tags": ["需回访"]}, {"mid": "MB-005", "name": "示例数据服务有限公司", "industry": "信息技术", "level": "核心", "status": "在驻", "owner": "业务员 C", "end": "2026-04-10", "inter": 24, "tags": ["重点客户"]}, {"mid": "MB-006", "name": "示例软件外包有限公司", "industry": "信息技术", "level": "基础", "status": "已退租", "owner": "业务员 C", "end": "2025-11-30", "inter": 2, "tags": []}, {"mid": "MB-007", "name": "示例生物医药有限公司", "industry": "生物医药", "level": "核心", "status": "在驻", "owner": "业务员 A", "end": "2027-05-14", "inter": 31, "tags": ["重点客户", "高潜力"]}, {"mid": "MB-008", "name": "示例医疗器械有限公司", "industry": "生物医药", "level": "成长", "status": "在驻", "owner": "业务员 B", "end": "2026-12-31", "inter": 15, "tags": ["续约中"]}, {"mid": "MB-009", "name": "示例医药研发有限公司", "industry": "生物医药", "level": "核心", "status": "在驻", "owner": "业务员 C", "end": "2026-05-30", "inter": 27, "tags": ["重点客户"]}, {"mid": "MB-010", "name": "示例健康管理有限公司", "industry": "生物医药", "level": "基础", "status": "意向", "owner": "业务员 D", "end": "2026-12-31", "inter": 0, "tags": ["需回访"]}, {"mid": "MB-011", "name": "示例基因检测有限公司", "industry": "生物医药", "level": "成长", "status": "在驻", "owner": "业务员 D", "end": "2027-03-02", "inter": 3, "tags": ["新签", "高潜力"]}, {"mid": "MB-012", "name": "示例精密制造有限公司", "industry": "智能制造", "level": "核心", "status": "在驻", "owner": "业务员 A", "end": "2026-03-20", "inter": 21, "tags": ["重点客户", "续约中"]}, {"mid": "MB-013", "name": "示例工业自动化有限公司", "industry": "智能制造", "level": "成长", "status": "在驻", "owner": "业务员 B", "end": "2026-07-31", "inter": 9, "tags": ["高潜力"]}, {"mid": "MB-014", "name": "示例机械加工有限公司", "industry": "智能制造", "level": "基础", "status": "已退租", "owner": "业务员 C", "end": "2025-09-30", "inter": 1, "tags": []}, {"mid": "MB-015", "name": "示例电子元件有限公司", "industry": "智能制造", "level": "成长", "status": "在驻", "owner": "业务员 C", "end": "2027-01-31", "inter": 13, "tags": ["续约中"]}, {"mid": "MB-016", "name": "示例模具设计有限公司", "industry": "智能制造", "level": "基础", "status": "在驻", "owner": "业务员 D", "end": "2026-06-30", "inter": 0, "tags": []}, {"mid": "MB-017", "name": "示例物流服务有限公司", "industry": "现代物流", "level": "成长", "status": "在驻", "owner": "业务员 A", "end": "2026-09-30", "inter": 8, "tags": ["高潜力"]}, {"mid": "MB-018", "name": "示例仓储管理有限公司", "industry": "现代物流", "level": "基础", "status": "在驻", "owner": "业务员 B", "end": "2026-05-15", "inter": 4, "tags": ["续约中"]}, {"mid": "MB-019", "name": "示例供应链有限公司", "industry": "现代物流", "level": "成长", "status": "在驻", "owner": "业务员 C", "end": "2027-02-28", "inter": 7, "tags": ["高潜力"]}, {"mid": "MB-020", "name": "示例冷链运输有限公司", "industry": "现代物流", "level": "基础", "status": "在驻", "owner": "业务员 D", "end": "2027-03-04", "inter": 5, "tags": ["新签"]}, {"mid": "MB-021", "name": "示例快递服务有限公司", "industry": "现代物流", "level": "基础", "status": "已退租", "owner": "业务员 D", "end": "2025-08-31", "inter": 0, "tags": ["需回访"]}, {"mid": "MB-022", "name": "示例咨询服务有限公司", "industry": "专业服务", "level": "核心", "status": "在驻", "owner": "业务员 A", "end": "2027-11-30", "inter": 27, "tags": ["重点客户"]}, {"mid": "MB-023", "name": "示例会计事务有限公司", "industry": "专业服务", "level": "成长", "status": "在驻", "owner": "业务员 B", "end": "2027-03-31", "inter": 11, "tags": ["续约中"]}, {"mid": "MB-024", "name": "示例律师事务所", "industry": "专业服务", "level": "基础", "status": "意向", "owner": "业务员 C", "end": "2027-01-31", "inter": 0, "tags": ["需回访", "高潜力"]}, {"mid": "MB-025", "name": "示例人力资源有限公司", "industry": "专业服务", "level": "成长", "status": "在驻", "owner": "业务员 D", "end": "2026-09-14", "inter": 6, "tags": ["续约中"]}]};</script>
+<script>
+
+// ── 单页交互：筛选 → 重算表格与条件标签 → 保存为分群 ─────────────
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function currentSel(){
+  var sel={}, ss=document.querySelectorAll('#filters select[data-filter]');
+  for(var i=0;i<ss.length;i++){
+    var k=ss[i].getAttribute('data-filter'), v=ss[i].value;
+    if(v) sel[k]=v;
+  }
+  var tg=document.querySelectorAll('#f-tags .tg.on');
+  if(tg.length){ sel['标签']=[]; for(var j=0;j<tg.length;j++){sel['标签'].push(tg[j].getAttribute('data-tag'));} }
+  return sel;
+}
+
+function match(r, sel){
+  if(sel['行业'] && r.industry!==sel['行业']) return false;
+  if(sel['会员等级'] && r.level!==sel['会员等级']) return false;
+  if(sel['入驻状态'] && r.status!==sel['入驻状态']) return false;
+  if(sel['合同到期月份'] && r.end.slice(0,7)!==sel['合同到期月份']) return false;
+  if(sel['负责员工'] && r.owner!==sel['负责员工']) return false;
+  if(sel['标签'] && sel['标签'].length){
+    var hit=false; for(var i=0;i<sel['标签'].length;i++){ if(r.tags.indexOf(sel['标签'][i])>=0){hit=true;} }
+    if(!hit) return false;
+  }
+  if(sel['最近互动时间']){
+    var b=sel['最近互动时间'], n=r.inter;
+    if(b==='无互动' && n!==0) return false;
+    if(b==='7 天内' && !(n>=1&&n<=7)) return false;
+    if(b==='8-30 天' && !(n>=8&&n<=30)) return false;
+    if(b==='30 天以上' && !(n>30)) return false;
+  }
+  return true;
+}
+
+function renderChips(sel){
+  var keys=['行业','会员等级','入驻状态','合同到期月份','负责员工','标签','最近互动时间'];
+  var L=[], n=0;
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i], v=sel[k];
+    if(!v) continue;
+    if(v instanceof Array){ if(!v.length) continue; v=v.join('、'); }
+    n++; L.push('<span class="chip" data-chip="'+esc(k)+'">'+esc(k)+'：'+esc(v)
+      +'<button class="x" aria-label="移除">×</button></span>');
+  }
+  var box=document.getElementById('chips');
+  if(!box) return;
+  if(!n){ box.innerHTML='<span class="chips-empty">已选条件：（无，当前显示全部会员）</span>'; return; }
+  box.innerHTML='<span class="chips-h">已选条件：</span>'+L.join('')
+    +'<button class="clear" id="btnClear">清空筛选</button>';
+}
+
+function applyFilters(){
+  var sel=currentSel(), D=window.__DATA__, rows=D.rows.filter(function(r){return match(r,sel);});
+  var sort=D.state.sort||'到期日';
+  rows.sort(function(a,b){
+    if(sort==='互动次数') return b.inter-a.inter;
+    return a.end<b.end?-1:(a.end>b.end?1:0);
+  });
+  var page=1, show=rows.slice(0, D.pageSize||20);
+  renderChips(sel);
+  var tb=document.querySelector('#tblMembers tbody');
+  if(tb){
+    tb.innerHTML=show.map(function(r){
+      return '<tr data-mid="'+esc(r.mid)+'">'
+        +'<td class="c-name"><a href="#" data-goto360="'+esc(r.mid)+'">'+esc(r.name)+'</a></td>'
+        +'<td>'+esc(r.industry)+'</td>'
+        +'<td><span class="lv lv-'+esc(r.level)+'">'+esc(r.level)+'</span></td>'
+        +'<td>'+esc(r.owner)+'</td><td>'+esc(r.end)+'</td>'
+        +'<td class="num">'+r.inter+'</td>'
+        +'<td>'+(r.tags.length?esc(r.tags.join(' / ')):'—')+'</td>'
+        +'<td class="ops"><button class="op">详情</button><button class="op">编辑</button></td>'
+        +'</tr>';
+    }).join('');
+  }
+  var info=document.querySelector('#pager .pg-info');
+  if(info){ info.textContent='共 '+rows.length+' 条 ｜ 每页 '+(D.pageSize||20)+' 条 ｜ 第 1/'+Math.max(1,Math.ceil(rows.length/(D.pageSize||20)))+' 页'; }
+  var tr=document.querySelector('.tb-right');
+  if(tr){ tr.textContent='当前 '+rows.length+' 条'; }
+  document.body.setAttribute('data-filtered-rows', String(rows.length));
+  return rows.length;
+}
+
+// ── 保存为分群（输入只改禁用态，点保存才真存） ────────────────
+function checkName(){
+  var inp=document.getElementById('groupName'), b=document.getElementById('btnDoSaveGroup'),
+      t=document.getElementById('modalTip');
+  if(!inp||!b) return false;
+  var ok=inp.value.trim().length>0;
+  b.disabled=!ok; b.style.opacity=ok?1:.5;
+  if(t) t.textContent=ok?('当前：将保存为「'+inp.value.trim()+'」'):'当前：名称为空，保存按钮禁用';
+  document.body.setAttribute('data-name-ok', ok?'1':'0');
+  return ok;
+}
+
+function doSaveGroup(){
+  var inp=document.getElementById('groupName');
+  if(!inp) return false;
+  var name=inp.value.trim();
+  if(!name) return false;
+  var ul=document.getElementById('groupList');
+  if(ul){
+    var li=document.createElement('li');
+    li.className='gi'; li.setAttribute('data-group',name);
+    li.innerHTML='<span class="gn">'+esc(name)+'</span><span class="gc">2</span>'
+      +'<button class="gi-op rename" title="重命名">改名</button>'
+      +'<button class="gi-op del" title="删除">删除</button>';
+    ul.appendChild(li);
+  }
+  var m=document.getElementById('modalSave'); if(m) m.parentNode.removeChild(m);
+  document.body.setAttribute('data-action','group-saved');
+  document.body.setAttribute('data-saved-group',name);
+  return true;
+}
+
+function bindAll(){
+  var ss=document.querySelectorAll('#filters select[data-filter]');
+  for(var i=0;i<ss.length;i++){
+    if(ss[i].__b) continue; ss[i].__b=1;
+    ss[i].addEventListener('change',applyFilters);
+  }
+  var tgs=document.querySelectorAll('#f-tags .tg');
+  for(var j=0;j<tgs.length;j++){
+    if(tgs[j].__b) continue; tgs[j].__b=1;
+    tgs[j].addEventListener('click',function(){
+      this.classList.toggle('on'); applyFilters();
+    });
+  }
+  var s=document.getElementById('btnSaveGroup');
+  if(s && !s.__b){ s.__b=1; s.addEventListener('click',function(){
+    document.body.setAttribute('data-action','group-save-dialog');
+    if(!document.getElementById('modalSave')){
+      document.body.insertAdjacentHTML('beforeend',"<div class=\"modal\" id=\"modalSave\"><div class=\"box\"><div class=\"card-h\">保存为分群</div><div class=\"sub\">将当前筛选条件保存为一个分群，命名后出现在左侧分群列表。</div><label class=\"sub\" for=\"groupName\">分群名称</label><input id=\"groupName\" placeholder=\"例如：核心信息技术\" value=\"\"><div class=\"sub\" id=\"modalTip\">当前：名称为空，保存按钮禁用</div><div style=\"margin-top:12px;display:flex;gap:8px;justify-content:flex-end\"><button class=\"btn ghost\" id=\"btnCancelGroup\">取消</button><button class=\"btn\" id=\"btnDoSaveGroup\" disabled>保存</button></div></div></div>");
+    }
+    bindAll();
+  });}
+  var inp=document.getElementById('groupName');
+  if(inp && !inp.__b){ inp.__b=1; inp.addEventListener('input',checkName); }
+  var b=document.getElementById('btnDoSaveGroup');
+  if(b && !b.__b){ b.__b=1; b.addEventListener('click',doSaveGroup); }
+  var cl=document.getElementById('btnClear');
+  if(cl && !cl.__b){ cl.__b=1; cl.addEventListener('click',function(){
+    var ss2=document.querySelectorAll('#filters select[data-filter]');
+    for(var k=0;k<ss2.length;k++){ss2[k].value='';}
+    var t2=document.querySelectorAll('#f-tags .tg.on');
+    for(var m=0;m<t2.length;m++){t2[m].classList.remove('on');}
+    applyFilters();
+  });}
+}
+// ── 点企业名 → 会员 360 占位画板（真跳转，不是空 href="#"）──────────
+// 用事件委托：applyFilters 会重渲染 tbody，逐行绑会失效。
+function gotoFrame(f, qs){
+  var pre = /\/frames\//.test(location.pathname) ? '' : 'frames/';
+  location.href = pre + f + (qs ? ('?' + qs) : '');
+}
+document.addEventListener('click', function(ev){
+  var a = ev.target && ev.target.closest ? ev.target.closest('[data-goto360]') : null;
+  if(!a) return;
+  ev.preventDefault();
+  var mid = a.getAttribute('data-goto360');
+  document.body.setAttribute('data-goto360-clicked', mid);
+  gotoFrame('f_member360.html', 'mid=' + encodeURIComponent(mid));
+});
+
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',bindAll);}else{bindAll();}
+
+</script>
+</body></html>

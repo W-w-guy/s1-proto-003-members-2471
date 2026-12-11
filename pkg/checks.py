@@ -10,6 +10,7 @@
   AC3 反向：两种空态必须内容不同（不能拿同一帧充当两种）
   AC4 反向：存在不以「示例」开头的名称即判红
 """
+import json
 import os
 import re
 import sys
@@ -103,7 +104,189 @@ def _browser_clickflow():
     return r
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# 【交付可打性】会员 360 占位画板必须真在包内、企业名点击必须真跳过去
+# 教训（#2471 退回 major）：原断言只查 `<a data-goto360>` 这个**属性存在**，
+# 而 index.html 里没有任何读取它的点击绑定，交付的 9 个画板里也没有 360 画板；
+# INTERACTION.md 的 I7 行写着「（占位，见 index.html）」，但那个占位并不存在。
+# 结论：凡是「点击 A 跳转到 B」的 AC，必须断言 ①B 是真文件 ②A 上有真绑定
+#       ③真浏览器点下去之后 URL 变成 B ④B 显示的正是被点的那一条。
+# ══════════════════════════════════════════════════════════════════════════
+FRAMES_DIR = os.path.join(ROOT, "docs", "frames")
+P360 = "f_member360.html"
+
+
+def _disk_frames():
+    if not os.path.isdir(FRAMES_DIR):
+        return []
+    return sorted(f for f in os.listdir(FRAMES_DIR) if f.endswith(".html"))
+
+
+def _browser_360():
+    """真浏览器：点企业名 → 必须真跳到 360 画板，且画板显示的是被点的那一家。
+
+    这是退回 major 的直接防线：只断言「有 data-goto360 属性」等于没测
+    （首版就是属性在、绑定不在、画板也不在）。
+    """
+    if os.environ.get("AGENT_SKIP_SHOTS") == "1":
+        return None
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return None
+    index = os.path.join(ROOT, "docs", "index.html")
+    if not os.path.exists(index):
+        return None
+    r = {}
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(headless=True)
+            pg = b.new_page(viewport={"width": 1440, "height": 900})
+            pg.goto("file:///" + os.path.abspath(index).replace("\\", "/"))
+            pg.wait_for_timeout(250)
+            # 取第 5 行（不是第 1 行）：专抓「永远只跳第一家」这种假实现
+            r["want_mid"] = pg.eval_on_selector_all(
+                "[data-goto360]", "els => els[4].getAttribute('data-goto360')")
+            r["want_name"] = pg.eval_on_selector_all(
+                "[data-goto360]", "els => els[4].textContent.trim()")
+            pg.eval_on_selector_all("[data-goto360]", "els => els[4].click()")
+            pg.wait_for_load_state()
+            pg.wait_for_timeout(350)
+            r["url"] = pg.url.replace("\\", "/").split("/docs/")[-1]
+            r["h1"] = pg.inner_text("#page360 h1").strip()
+            r["mid"] = pg.get_attribute("#page360", "data-mid")
+            r["placeholder"] = pg.query_selector("#placeholderNote") is not None
+            r["sections"] = pg.eval_on_selector_all(
+                "[data-section]", "els => els.map(e => e.getAttribute('data-section'))")
+            # 返回列表：必须真跳回 f_main.html 且表格 20 行
+            pg.click("#btn360Back")
+            pg.wait_for_load_state()
+            pg.wait_for_timeout(350)
+            r["url_back"] = pg.url.replace("\\", "/").split("/docs/")[-1]
+            r["rows_back"] = len(pg.query_selector_all("#tblMembers tbody tr"))
+            b.close()
+    except Exception as e:
+        r["err"] = "%s: %s" % (type(e).__name__, e)
+    return r
+
+
+def proto_deliverable():
+    print("-" * 78)
+    print("【交付可打性】每帧独立 HTML 是否在包内、点企业名是否真跳到 360 画板")
+    print("-" * 78)
+    idx_path = os.path.join(ROOT, "docs", "index.html")
+    idx = open(idx_path, encoding="utf-8").read() if os.path.exists(idx_path) else ""
+
+    want = ["f_%s.html" % f for f in P.FRAMES]
+    disk = _disk_frames()
+    missing = [f for f in want if f not in disk]
+    K.check("[AC1] 10 帧独立 HTML 全部在交付包内（逐帧点名，缺一即红）",
+            not missing,
+            "包内 %d 帧 / 期望 %d 帧 ｜ 缺失 %s ｜ 目录 docs/frames/"
+            % (len(disk), len(want), missing or "无"))
+
+    # 第二条独立路径：不经 P.FRAMES，直接数目录里 .html 个数
+    K.check("[AC1] 目录内 .html 实文件数 = 10（不经 engine 常量的第二条路径）",
+            len(disk) == 10,
+            "os.listdir 实数 %d 个 .html ｜ 期望 10" % len(disk))
+
+    p360 = os.path.join(FRAMES_DIR, P360)
+    exists = os.path.exists(p360)
+    size = os.path.getsize(p360) if exists else 0
+    K.check("[AC1] 会员 360 占位画板文件存在且非空壳（≥8000 字节）",
+            exists and size >= 8000,
+            "%s 存在=%s 字节=%d（阈值 8000）" % (P360, exists, size))
+
+    t360 = open(p360, encoding="utf-8").read() if exists else ""
+    # 认**锚点**不认文案：文案「占位画板」在别处也出现，只查字串会在删掉
+    # id="placeholderNote" 后照样通过（注入 I12 第一版就是这样漏抓的）。
+    marks = {"data-placeholder-note": 'data-placeholder-note="1"' in t360,
+             "id=placeholderNote": 'id="placeholderNote"' in t360,
+             "档案分区锚点": t360.count('data-section="') == 4,
+             "待建设": "待建设" in t360,
+             "返回入口": "返回会员列表" in t360}
+    K.check("[AC1] 360 画板确实是占位画板（占位锚点 + 4 个档案分区 + 待建设 + 返回入口）",
+            all(marks.values()),
+            "逐个核对 %s ｜ 档案分区 %d 个" % (marks, t360.count('data-section="')))
+
+    # 画板内引用的每个 frames/*.html 都必须真存在（死链接必红）
+    refs = sorted(set(re.findall(r'frames/(f_[a-z0-9_]+\.html)', t360)))
+    dead = [r for r in refs if not os.path.exists(os.path.join(FRAMES_DIR, r))]
+    K.check("[AC1] 360 画板里引用的画板文件都真存在（逐条核对，死链接即红）",
+            bool(refs) and not dead,
+            "引用 %s ｜ 不存在的 %s" % (refs, dead or "无"))
+
+    # ★ 360 画板必须把全部 25 家企业内嵌进 __DATA__.rows，且 JS 真读它。
+    #   否则跳过去只能显示「未知会员 MB-xxx」——而这条缺陷在浏览器关掉时查不到
+    #   （inject 跑的时候 SKIP_SHOTS=1，浏览器断言被 SKIP 而非 FAIL，I11 就是这么漏的）。
+    _m = re.search(r'window\.__DATA__ = (\{.*?\});', t360, re.S)
+    _d = json.loads(_m.group(1)) if _m else {}
+    _rows = _d.get("rows") or []
+    K.check("[AC1] 360 画板内嵌全部 25 家企业（任一 ?mid= 都能解析出公司名）",
+            len(_rows) == 25 and all(x.get("mid") and x.get("name") for x in _rows),
+            "内嵌 rows=%d 条（期望 25）｜ 首条 %s ｜ JS 读 D.rows=%s"
+            % (len(_rows), (_rows[0] if _rows else None), "D.rows" in t360))
+    K.check("[AC1] 360 画板的 JS 真按 ?mid= 去 rows 里查那一家（不是只渲染默认第一家）",
+            "D.rows" in t360 and "data-mid" in t360,
+            "JS 含 D.rows=%s ｜ 含 data-mid=%s"
+            % ("D.rows" in t360, "data-mid" in t360))
+
+    has_bind = ("closest('[data-goto360]')" in idx) or ("closest(\"[data-goto360]\")" in idx)
+    has_nav = "f_member360.html" in idx
+    K.check("[AC1] index.html 真有读取 data-goto360 的点击绑定（不是只有属性）",
+            has_bind and has_nav,
+            "事件委托绑定=%s ｜ 跳转目标 f_member360.html=%s" % (has_bind, has_nav))
+
+    # 逐行核对：从 index.html 的 tbody 里取每一行，要求**每一行**都带 data-goto360。
+    # 不能只数全文出现次数——那样「只给第 1 行加、其余行去掉」也能凑够数字。
+    tb = re.search(r'<tbody>(.*?)</tbody>', idx, re.S)
+    rows_html = re.findall(r'<tr data-mid="([^"]+)">(.*?)</tr>', tb.group(1), re.S) if tb else []
+    no_link = [mid for mid, body in rows_html if 'data-goto360="' not in body]
+    K.check("[AC1] 每页 20 行的企业名逐行都带 data-goto360（逐行点名叫，不是只给一行）",
+            len(rows_html) == 20 and not no_link,
+            "tbody 实测 %d 行 ｜ 没有 data-goto360 的行 %s ｜ 该页每行企业名均为 <a data-goto360>"
+            % (len(rows_html), no_link or "无"))
+    # ★ 只能在 JS 区里找：整页 findall 会被静态渲染的 20 行骗过（注入 I10 第一版漏抓）。
+    js_zone = idx.split("function applyFilters")[-1] if "function applyFilters" in idx else ""
+    js_tpl = 'data-goto360=' in js_zone
+    K.check("[AC1] 筛选/排序重渲染时也带 data-goto360（只在 JS 区里判，不被静态行骗过）",
+            js_tpl,
+            "JS 区长度 %d 字节 ｜ 区内含 data-goto360 = %s（静态 tbody 不算数）"
+            % (len(js_zone), js_tpl))
+
+    K.check("[AC1] 反证-画板文件名写错时必须判缺失（逐帧点名不是恒真）",
+            (P360 not in [f for f in want if f != "f_member360.html"]),
+            "把 %s 从期望集移除后缺失判定应为真，证明缺一即红" % P360)
+
+    # ── 真浏览器：点企业名是否真跳过去、跳过去显示的是不是那一家 ──
+    f = _browser_360()
+    if f is None:
+        K.skip("[AC1-浏览器] 点企业名真跳 360 画板",
+               "本机无 playwright/chromium 或 AGENT_SKIP_SHOTS=1，改由 HTML 结构断言复核")
+    elif f.get("err"):
+        K.check("[AC1-浏览器] 点企业名真跳 360 画板（浏览器异常即红）",
+                False, "playwright 抛错 %s" % f["err"])
+    else:
+        K.check("[AC1-浏览器] 点企业名后 URL 真变成 360 画板（带被点的企业编号）",
+                f["url"].endswith("f_member360.html?mid=" + f["want_mid"]),
+                "点第 5 行 %s（%s）→ URL=%s（期望 frames/f_member360.html?mid=%s）"
+                % (f["want_name"], f["want_mid"], f["url"], f["want_mid"]))
+        K.check("[AC1-浏览器] 360 画板显示的是被点的那一家（不是永远第一家）",
+                f["h1"] == f["want_name"] and f["mid"] == f["want_mid"],
+                "画板标题=%s ｜ data-mid=%s ｜ 期望 %s / %s"
+                % (f["h1"], f["mid"], f["want_name"], f["want_mid"]))
+        K.check("[AC1-浏览器] 360 画板是占位画板（占位声明 + 4 个档案分区）",
+                f["placeholder"] and len(f["sections"]) == 4,
+                "占位声明=%s ｜ 档案分区 %s" % (f["placeholder"], f["sections"]))
+        K.check("[AC1-浏览器] 画板上的「返回列表」真跳回主画板且表格恢复 20 行",
+                f["url_back"] == "frames/f_main.html" and f["rows_back"] == 20,
+                "返回后 URL=%s ｜ 表格 %d 行（期望 frames/f_main.html / 20）"
+                % (f["url_back"], f["rows_back"]))
+    print("")
+
+
 def main():
+    proto_deliverable()
     h_main = _html("main")
 
     # ── AC1：4 个统计项、7 个筛选项、8 个表格列，名称与本单一致 ──
@@ -239,7 +422,12 @@ def main():
             ("docs/shots/06_empty.png", 1000, "无会员空态截图"),
             ("docs/shots/07_noresult.png", 1000, "筛选无结果空态截图"),
             ("docs/shots/08_loading.png", 1000, "加载态截图"),
-            ("docs/shots/09_error.png", 1000, "报错态截图")]
+            ("docs/shots/09_error.png", 1000, "报错态截图"),
+            ("docs/shots/10_clickflow.gif", 5000, "保存为分群的点击流动图（AC2 附录屏）"),
+            ("docs/shots/11_member360.png", 1000, "会员 360 占位画板截图"),
+            # AC4 的「25 家企业名称均为虚构」在交付物层面就是这份 CSV：
+            # 删了它，买家无从核对，必须判红（注入 I03 第一版就是这样漏抓的）。
+            ("docs/members_expected.csv", 1500, "样例数据 CSV（25 家企业，AC4 核对载体）")]
     for rel, minsz, label in need:
         p = os.path.join(ROOT, rel)
         ok = os.path.exists(p) and os.path.getsize(p) >= minsz

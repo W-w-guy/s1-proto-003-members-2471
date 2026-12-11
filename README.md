@@ -6,7 +6,7 @@
 
 ```
 python tools/gen.py             # 重新生成 docs/ 下全部交付物
-python tools/verify.py          # 逐条断言 AC（39 条），任何一条失败即非零退出
+python tools/verify.py          # 逐条断言 AC（57 条），任何一条失败即非零退出
 python -m pytest tests -q       # 用例逐条比对 CSV 期望值
 python tools/mutate.py          # 变异测试：改坏引擎 12 处，每处都必须让 verify 变红
 python tools/build_docs.py      # 由实跑结果重生成 README / DATA_PROVENANCE / ACCEPTANCE
@@ -26,12 +26,13 @@ python tools/make_zip.py        # 打包 + SHA256SUMS
 | `pkg/engine.py` | 业务规则引擎 + 示例定义 + 情形编号 |
 | `pkg/render.py` | 逐例 Markdown 渲染 |
 | `docs/index.html` | 单文件可点击原型（4 统计 + 7 筛选 + 8 列表格 + 左侧分群 + 四种状态帧），零外链，断网双击可用 |
+| `docs/frames/f_<帧名>.html（10 个）` | 每帧一个独立 HTML，断网双击即开；含 11_member360 对应的 f_member360.html 占位画板。verify 逐帧点名断言存在且非空壳，不依赖 JS 生成 |
 | `docs/INTERACTION.md` | 交互说明（8 个交互点、四种状态帧、AC2 点击流 4 步记录、9 帧画板清单、截图生成方式） |
 | `docs/shots/` | 9 张画板截图 + clickflow/ 下 4 张点击流截图 + 10_clickflow.gif（真实浏览器渲染） |
 | `docs/members_fields.md` | 元素清单与字段说明表（统计口径、7 个筛选项、8 列取值来源、排序分页、25 家逐条） |
 | `docs/members_expected.csv` | CSV 期望值（25 家 × 9 列，供买家核对表格数字） |
 | `docs/coverage.csv` | 行业与样例覆盖对照表 |
-| `tools/verify.py` | AC 断言器（39 条，非零退出可接 CI） |
+| `tools/verify.py` | AC 断言器（57 条，非零退出可接 CI） |
 | `tools/mutate.py` | 变异测试（12 处） |
 | `tools/pii_scan.py` | PII 扫描（手机 / 邮箱 / 身份证 / 银行卡） |
 | `report/` | 本次双平台实跑日志（打包时快照，不参与校验和） |

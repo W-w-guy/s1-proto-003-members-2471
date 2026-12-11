@@ -13,7 +13,8 @@ import engine as E
 from kitlib import html as H
 
 FRAMES = ["main", "sorted", "filtered", "group_save", "group_saved",
-          "empty", "noresult", "loading", "error"]
+          "empty", "noresult", "loading", "error",
+          "member360"]
 
 FRAME_TITLE = {
     "main": "主画板：4 项统计 + 7 个筛选 + 8 列表格（第 1 页 20 条）",
@@ -25,6 +26,7 @@ FRAME_TITLE = {
     "noresult": "空态：筛选无结果，含「清空筛选」按钮",
     "loading": "加载态：表格骨架屏",
     "error": "报错态：接口 500，显示错误编号与重试按钮",
+    "member360": "会员 360 占位画板：点企业名跳转于此，展示该企业档案骨架与「待建设」说明",
 }
 
 # 每帧对应的页面状态（服务端就按这个状态渲染，不靠 JS 切换）
@@ -45,11 +47,55 @@ FRAME_STATE = {
                         desc=False, page=1, groups=[], modal=None),
     "loading":     dict(sel={}, sort="到期日", desc=False, page=1, groups=[], modal=None),
     "error":       dict(sel={}, sort="到期日", desc=False, page=1, groups=[], modal=None),
+    # 会员 360 占位：把「点哪家企业」也做成可断言的输入（默认看第 1 家）
+    "member360":   dict(sel={}, sort="到期日", desc=False, page=1, groups=[], modal=None,
+                        company=None),
 }
 
 ERROR_CODE = "E-MEM-500"
 
 
+CSS360 = """
+.crumb{font-size:12px;color:#94a3b8;margin:6px 0 12px}
+.crumb a{color:#93c5fd;text-decoration:none}
+.p360{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:18px}
+.p360 h1{font-size:18px;margin:0 0 4px}
+.p360-note{background:#172554;border:1px solid #1d4ed8;border-radius:8px;
+padding:10px 12px;margin:12px 0;font-size:12px;color:#dbeafe}
+.p360-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.p360-card{background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:12px}
+.p360-h{font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:6px}
+.p360-b{font-size:12px;color:#64748b}
+.p360-ops{display:flex;gap:8px;margin-top:14px}
+"""
+
+
+JS360 = r"""
+// 会员 360 占位画板：返回按钮真跳回主画板；页面本身不做业务动作（占位）
+function goList(){
+  var pre = /\/frames\//.test(location.pathname) ? '' : 'frames/';
+  location.href = pre + 'f_main.html';
+}
+var b1=document.getElementById('btn360Back');
+if(b1){ b1.addEventListener('click', goList); }
+// 读 ?mid=xxx：跳转带过来的企业编号，页面上要真显示这一家（不是永远第 1 家）
+(function(){
+  var m=/[?&]mid=([A-Za-z0-9_\-]+)/.exec(location.search||'');
+  if(!m) return;
+  var mid=decodeURIComponent(m[1]), D=window.__DATA__||{}, rec=null;
+  var rows=D.rows||[];
+  for(var i=0;i<rows.length;i++){ if(rows[i].mid===mid){ rec=rows[i]; break; } }
+  var box=document.getElementById('page360');
+  if(!box) return;
+  box.setAttribute('data-mid', mid);
+  document.body.setAttribute('data-page360-mid', mid);
+  var h=box.querySelector('h1'); if(h){ h.textContent = rec ? rec.name : ('未知会员 ' + mid); }
+  var sub=box.querySelector('.sub');
+  if(sub && rec){ sub.textContent = '会员 360 · ' + rec.mid + ' ｜ 编号 ' + rec.mid + ' ｜ 负责员工 ' + rec.owner; }
+})();
+var st=document.getElementById('page360');
+if(st){ document.body.setAttribute('data-page360-mid', st.getAttribute('data-mid')); }
+"""
 def _stats():
     L = ['<div class="stats" id="stats">']
     for s in E.stats():
@@ -385,6 +431,21 @@ function bindAll(){
     applyFilters();
   });}
 }
+// ── 点企业名 → 会员 360 占位画板（真跳转，不是空 href="#"）──────────
+// 用事件委托：applyFilters 会重渲染 tbody，逐行绑会失效。
+function gotoFrame(f, qs){
+  var pre = /\/frames\//.test(location.pathname) ? '' : 'frames/';
+  location.href = pre + f + (qs ? ('?' + qs) : '');
+}
+document.addEventListener('click', function(ev){
+  var a = ev.target && ev.target.closest ? ev.target.closest('[data-goto360]') : null;
+  if(!a) return;
+  ev.preventDefault();
+  var mid = a.getAttribute('data-goto360');
+  document.body.setAttribute('data-goto360-clicked', mid);
+  gotoFrame('f_member360.html', 'mid=' + encodeURIComponent(mid));
+});
+
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',bindAll);}else{bindAll();}
 """
 
@@ -397,6 +458,9 @@ def build(frame="main"):
     rows = E.sort_records(E.filter_records(sel), sort, desc)
     total = len(rows)
     show = E.paginate(rows, page)
+
+    if frame == "member360":
+        return _build360(st)
 
     body = ['<div class="wrap">',
             "<h1>员工工作台 · 会员列表（WB-MEM-LIST）</h1>",
@@ -448,6 +512,46 @@ def build(frame="main"):
     return H.page("WB-MEM-LIST 会员列表原型", H.BASE_CSS + CSS,
                   "\n".join(body), json.dumps(data, ensure_ascii=False), js)
 
+
+def _build360(st):
+    """会员 360 占位画板：点企业名跳到这里，展示该企业的档案骨架（占位，非真实实现）。
+
+    为什么单独一帧而不是弹窗：工单【本单范围】「交互」原文是「点击企业名称跳转会员 360
+    占位画板」——要求的是**画板**，所以必须是一个可独立打开、可断网双击的页面，
+    且企业名点击要真的跳过来（带 ?mid= 指明是哪一家）。
+    """
+    mid = st.get("company") or E.RECORDS[0]["member_id"]
+    rec = next((r for r in E.RECORDS if r["member_id"] == mid), E.RECORDS[0])
+    L = ['<div class="wrap">',
+         '<div class="crumb" id="crumb360">'
+         '<a href="frames/f_main.html" id="linkBack360" data-back-to="main">← 返回会员列表</a>'
+         ' ｜ <span data-trail="会员列表 → 会员 360">会员列表 → 会员 360</span></div>',
+         '<div class="p360" id="page360" data-mid="%s" data-company="%s">'
+         % (H.esc(rec["member_id"]), H.esc(rec["company"])),
+         '<h1>%s</h1>' % H.esc(rec["company"]),
+         '<div class="sub">会员 360 · %s ｜ 编号 %s ｜ 负责员工 %s</div>'
+         % (H.esc(rec["member_id"]), H.esc(rec["member_id"]), H.esc(rec["owner"])),
+         '<div class="p360-note" id="placeholderNote" data-placeholder-note="1">'
+         '<b>本页为占位画板（Placeholder 360）</b>'
+         '<div class="sub">按工单要求只做占位：展示档案分区骨架与入口按钮，'
+         '真实会员 360 详情不在本单范围内。</div></div>',
+         '<div class="p360-grid">']
+    for sec in ("基础档案", "合同与回款", "互动记录", "标签与分群"):
+        L.append('<div class="p360-card" data-section="%s"><div class="p360-h">%s</div>'
+                 '<div class="p360-b">待建设</div></div>' % (H.esc(sec), H.esc(sec)))
+    L += ["</div>",
+          '<div class="p360-ops">',
+          '<button class="btn" id="btn360Edit" disabled>编辑档案（占位）</button>',
+          '<button class="btn ghost" id="btn360Back">返回列表</button>',
+          "</div></div></div>"]
+    # ★ 必须把 rows 一起带过来：360 帧靠 ?mid= 从 __DATA__.rows 里查那一家，
+    #   少了它 JS 就只能显示「未知会员 MB-xxx」（第一版就是这么错的）。
+    data = dict(frame="member360", mid=rec["member_id"], company=rec["company"],
+                sections=["基础档案", "合同与回款", "互动记录", "标签与分群"],
+                rows=[dict(mid=r["member_id"], name=r["company"], owner=r["owner"],
+                           industry=r["industry"], level=r["level"]) for r in E.RECORDS])
+    return H.page("WB-MEM-360 会员 360 占位画板", H.BASE_CSS + CSS + CSS360,
+                  "\n".join(L), json.dumps(data, ensure_ascii=False), JS360)
 
 CSS = """
 .layout{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}

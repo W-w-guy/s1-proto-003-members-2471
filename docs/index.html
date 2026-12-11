@@ -562,6 +562,21 @@ function bindAll(){
     applyFilters();
   });}
 }
+// ── 点企业名 → 会员 360 占位画板（真跳转，不是空 href="#"）──────────
+// 用事件委托：applyFilters 会重渲染 tbody，逐行绑会失效。
+function gotoFrame(f, qs){
+  var pre = /\/frames\//.test(location.pathname) ? '' : 'frames/';
+  location.href = pre + f + (qs ? ('?' + qs) : '');
+}
+document.addEventListener('click', function(ev){
+  var a = ev.target && ev.target.closest ? ev.target.closest('[data-goto360]') : null;
+  if(!a) return;
+  ev.preventDefault();
+  var mid = a.getAttribute('data-goto360');
+  document.body.setAttribute('data-goto360-clicked', mid);
+  gotoFrame('f_member360.html', 'mid=' + encodeURIComponent(mid));
+});
+
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',bindAll);}else{bindAll();}
 
 </script>

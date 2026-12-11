@@ -1,7 +1,7 @@
 # WB-MEM-LIST 会员列表原型 · 交互说明
 
 > 原型为单文件静态 HTML：`index.html`，断网双击即可打开，无任何外部依赖。
-> 画板切换用查询参数 `?frame=xxx`（共 9 个画板），清单见文末。
+> 画板切换用查询参数 `?frame=xxx`（共 10 个画板），清单见文末；每帧另有独立 HTML 在 `docs/frames/`。
 
 ## 一、页面定位
 
@@ -19,7 +19,7 @@
 | I4 | 点分群条目的「改名」/「删除」 | 就地改名或从列表移除 | 05_group_saved.png |
 | I5 | 点击「近 30 天互动次数」列头 | 按互动次数降序排列 | 02_sorted.png |
 | I6 | 点击「合同到期日」列头 | 按到期日升序排列 | 01_main.png |
-| I7 | 点击企业名称 | 跳转会员 360 占位画板 | （占位，见 index.html） |
+| I7 | 点击企业名称 | 跳转会员 360 占位画板（真跳转：frames/f_member360.html?mid=<企业编号>，画板按 mid 显示该企业） | 11_member360.png |
 | I8 | 筛选结果为空 | 显示筛选无结果空态，含「清空筛选」按钮 | 07_noresult.png |
 
 ## 三、状态帧（4 帧）
@@ -55,7 +55,7 @@ python tools/gen.py     # 生成 docs/index.html 与全部截图/点击流
 - 排序键两个：**按到期日**、**按互动次数**，点击列头切换升 / 降序；
 - 每页 **20** 条，25 家样例 → 共 **2** 页。
 
-## 六、画板清单（9 帧）
+## 六、画板清单（10 帧）
 
 | 序号 | 文件 | 内容 |
 | --- | --- | --- |
@@ -68,13 +68,21 @@ python tools/gen.py     # 生成 docs/index.html 与全部截图/点击流
 | 7 | `shots/07_noresult.png` | 空态：筛选无结果，含「清空筛选」按钮 |
 | 8 | `shots/08_loading.png` | 加载态：表格骨架屏 |
 | 9 | `shots/09_error.png` | 报错态：接口 500，显示错误编号与重试按钮 |
+| 10 | `shots/11_member360.png` | 会员 360 占位画板：点企业名跳转于此，展示该企业档案骨架与「待建设」说明 |
 
-## 七、截图生成方式（可复核）
+## 七、会员 360 占位画板的跳转链路（交互 I7）
 
-9 张画板截图由 Edge / Chromium 无头渲染生成：
+- 列表里每个企业名都是 `<a href="#" data-goto360="MB-xxx">`，由事件委托统一接管点击；
+- 点击后真跳转到 `docs/frames/f_member360.html?mid=MB-xxx`，画板按 `mid` 显示**被点的那一家**（不是永远第 1 家）；
+- 画板内有「← 返回会员列表」与「返回列表」两处入口，均真跳回 `frames/f_main.html`；
+- 画板是占位：4 个档案分区各写「待建设」，顶部明示「本页为占位画板」，编辑按钮 disabled。
+
+## 八、截图生成方式（可复核）
+
+10 张画板截图由 Edge / Chromium 无头渲染生成：
 
 ```
-msedge --headless --screenshot=shots/01_main.png --window-size=1440,1400 file:///.../docs/_frames/f_main.html
+msedge --headless --screenshot=shots/01_main.png --window-size=1440,1400 file:///.../docs/frames/f_main.html
 ```
 
 点击流 4 帧由 Playwright 驱动 Chromium 真点击后逐步截取，不是绘制的示意图。

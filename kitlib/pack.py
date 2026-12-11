@@ -33,11 +33,21 @@ def sha(path):
     return h.hexdigest()
 
 
+# 以 _ 开头的一律视为本地私有件（回填日志、探针脚本、旧包副本），不进交付包；
+# 只放行 Python 包必需的 __init__.py / __main__.py。
+# 教训（#2200/#2495 各踩一次）：列举前缀（_mut/_probe/...）必然漏，退回 '#' 通配才不漏。
+KEEP_NAMES = {"__init__.py", "__main__.py"}
+
+
+def _private(fn):
+    return fn.startswith("_") and fn not in KEEP_NAMES
+
+
 def walk(root):
     for dp, dns, fns in os.walk(root):
-        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
+        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS and not _private(d))
         for fn in sorted(fns):
-            if fn in SKIP_FILES or fn.endswith(".pyc"):
+            if fn in SKIP_FILES or fn.endswith(".pyc") or _private(fn):
                 continue
             fp = os.path.join(dp, fn)
             yield os.path.join(fp), os.path.relpath(fp, root).replace(os.sep, "/")
