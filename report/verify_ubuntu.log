@@ -1,3 +1,19 @@
+------------------------------------------------------------------------------
+【交付可打性】每帧独立 HTML 是否在包内、点企业名是否真跳到 360 画板
+------------------------------------------------------------------------------
+[PASS] [AC1] 10 帧独立 HTML 全部在交付包内（逐帧点名，缺一即红） 包内 10 帧 / 期望 10 帧 ｜ 缺失 无 ｜ 目录 docs/frames/
+[PASS] [AC1] 目录内 .html 实文件数 = 10（不经 engine 常量的第二条路径） os.listdir 实数 10 个 .html ｜ 期望 10
+[PASS] [AC1] 会员 360 占位画板文件存在且非空壳（≥8000 字节） f_member360.html 存在=True 字节=13494（阈值 8000）
+[PASS] [AC1] 360 画板确实是占位画板（占位锚点 + 4 个档案分区 + 待建设 + 返回入口） 逐个核对 {'data-placeholder-note': True, 'id=placeholderNote': True, '档案分区锚点': True, '待建设': True, '返回入口': True} ｜ 档案分区 4 个
+[PASS] [AC1] 360 画板里引用的画板文件都真存在（逐条核对，死链接即红） 引用 ['f_main.html'] ｜ 不存在的 无
+[PASS] [AC1] 360 画板内嵌全部 25 家企业（任一 ?mid= 都能解析出公司名） 内嵌 rows=25 条（期望 25）｜ 首条 {'mid': 'MB-001', 'name': '示例科技有限公司', 'owner': '业务员 A', 'industry': '信息技术', 'level': '核心'} ｜ JS 读 D.rows=True
+[PASS] [AC1] 360 画板的 JS 真按 ?mid= 去 rows 里查那一家（不是只渲染默认第一家） JS 含 D.rows=True ｜ 含 data-mid=True
+[PASS] [AC1] index.html 真有读取 data-goto360 的点击绑定（不是只有属性） 事件委托绑定=True ｜ 跳转目标 f_member360.html=True
+[PASS] [AC1] 每页 20 行的企业名逐行都带 data-goto360（逐行点名叫，不是只给一行） tbody 实测 20 行 ｜ 没有 data-goto360 的行 无 ｜ 该页每行企业名均为 <a data-goto360>
+[PASS] [AC1] 筛选/排序重渲染时也带 data-goto360（只在 JS 区里判，不被静态行骗过） JS 区长度 5273 字节 ｜ 区内含 data-goto360 = True（静态 tbody 不算数）
+[PASS] [AC1] 反证-画板文件名写错时必须判缺失（逐帧点名不是恒真） 把 f_member360.html 从期望集移除后缺失判定应为真，证明缺一即红
+[SKIP] [AC1-浏览器] 点企业名真跳 360 画板 本机无 playwright/chromium 或 AGENT_SKIP_SHOTS=1，改由 HTML 结构断言复核
+
 [PASS] [AC1] 统计项数量与名称逐字一致 实测 4 个 ['会员企业总数', '本月新增', '90 天内到期', '沉睡会员数'] / 期望 4 个 ['会员企业总数', '本月新增', '90 天内到期', '沉睡会员数']
 [PASS] [AC1] 筛选项数量与名称逐字一致 实测 7 个 ['行业', '会员等级', '入驻状态', '合同到期月份', '负责员工', '标签', '最近互动时间'] / 期望 7 个 ['行业', '会员等级', '入驻状态', '合同到期月份', '负责员工', '标签', '最近互动时间']
 [PASS] [AC1] 表格列数量与名称逐字一致 实测 8 列 ['企业名称', '行业', '等级', '负责员工', '合同到期日', '近 30 天互动次数', '标签', '操作'] / 期望 8 列 ['企业名称', '行业', '等级', '负责员工', '合同到期日', '近 30 天互动次数', '标签', '操作']
@@ -25,28 +41,31 @@
 [PASS] [AC4] 反向-构造真实企业名必须判红 混入一个真实风格名称后判据报出 1 条 → 不是恒真
 [PASS] [AC4] 渲染层名称与数据层逐字一致（两条独立路径） 页面取到 20 个名称，与数据层前 20 条逐字比对：一致
 
-[PASS] [交付物] 静态 HTML 原型（docs/index.html） 存在=True 字节=31680（阈值 5000）
+[PASS] [交付物] 静态 HTML 原型（docs/index.html） 存在=True 字节=32373（阈值 5000）
 [PASS] [交付物] 元素清单与字段说明表（docs/members_fields.md） 存在=True 字节=13873（阈值 200）
-[PASS] [交付物] 交互说明 Markdown（docs/INTERACTION.md） 存在=True 字节=4455（阈值 200）
+[PASS] [交付物] 交互说明 Markdown（docs/INTERACTION.md） 存在=True 字节=5282（阈值 200）
 [PASS] [交付物] 无会员空态截图（docs/shots/06_empty.png） 存在=True 字节=69569（阈值 1000）
 [PASS] [交付物] 筛选无结果空态截图（docs/shots/07_noresult.png） 存在=True 字节=75813（阈值 1000）
 [PASS] [交付物] 加载态截图（docs/shots/08_loading.png） 存在=True 字节=63655（阈值 1000）
 [PASS] [交付物] 报错态截图（docs/shots/09_error.png） 存在=True 字节=68485（阈值 1000）
+[PASS] [交付物] 保存为分群的点击流动图（AC2 附录屏）（docs/shots/10_clickflow.gif） 存在=True 字节=146932（阈值 5000）
+[PASS] [交付物] 会员 360 占位画板截图（docs/shots/11_member360.png） 存在=True 字节=47861（阈值 1000）
+[PASS] [交付物] 样例数据 CSV（25 家企业，AC4 核对载体）（docs/members_expected.csv） 存在=True 字节=2629（阈值 1500）
 
-[PASS] [AC2-浏览器] 设置筛选后表格行数真的减少 点击前 data-filtered-rows=None，选「信息技术+核心」后=2（期望 2，不是只换标签文字）
-[PASS] [AC2-浏览器] 已选条件以标签回显在表格上方 chips 实测文本=已选条件：
-行业：信息技术
-×
-会员等级：核心
-×
-清空筛选
-[PASS] [AC2-浏览器] 空名称时保存按钮禁用、输入后转为可用 空名称 disabled=True ｜ 输入后 disabled=False（须为 None）
-[PASS] [AC2-浏览器] 输入名称后尚未落库（只改禁用态，没点保存） 点保存前 data-saved-group=None（须为 None/Falsy）
-[PASS] [AC2-浏览器] 点保存后左侧分群列表真的新增该条目 左侧列表=['全部会员', '核心信息技术'] ｜ 对话框已关闭=True
+[SKIP] 浏览器点击流执行失败：Error: BrowserType.launch: Executable doesn't exist at /home/a/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     playwright install                                     ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[SKIP] [AC2-浏览器] 真实点击流 本机无 playwright/chromium，改由 HTML 结构断言复核
 
 [PASS] [AC3] 加载态为骨架屏（不少于 6 行骨架） skeleton 行数 8
 [PASS] [AC3] 报错态显示错误编号与重试按钮 报错帧含错误编号 E-MEM-500 与「重试」按钮
 [PASS] [AC3] 反向-加载态不得出现数据行 loading 帧内 tbody 数据行 0（须为 0）
 
 
-SUMMARY 39/39 PASS
+SUMMARY 48/48 PASS  |  SKIP 2（未真跑，不计入通过）

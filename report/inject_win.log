@@ -1,0 +1,18 @@
+# inject @ win  (rc=0)
+[ OK ] 原件必须全绿 rc=0 SUMMARY 48/48 PASS  |  SKIP 2（未真跑，不计入通过）
+[CAUGHT] I01 [AC1] 删除主原型 index.html -> 测试正确地变红了 [FAIL] [AC1] index.html 真有读取 data-goto360 的点击绑定（不是只有属性） 事件委托绑定=False ｜ 跳转目标 f_member360.html=False
+[CAUGHT] I02 [AC1] 删除交互说明 INTERACTION.md -> 测试正确地变红了 [FAIL] [交付物] 交互说明 Markdown（docs/INTERACTION.md） 存在=False 字节=0（阈值 200）
+[CAUGHT] I03 [AC4] 删除样例数据 CSV -> 测试正确地变红了 [FAIL] [交付物] 样例数据 CSV（25 家企业，AC4 核对载体）（docs/members_expected.csv） 存在=False 字节=0（阈值 1500）
+[CAUGHT] I04 [AC3] 删除无会员空态截图 -> 测试正确地变红了 [FAIL] [交付物] 无会员空态截图（docs/shots/06_empty.png） 存在=False 字节=0（阈值 1000）
+[CAUGHT] I05 [AC2] 删除点击流 GIF -> 测试正确地变红了 [FAIL] [交付物] 保存为分群的点击流动图（AC2 附录屏）（docs/shots/10_clickflow.gif） 存在=False 字节=0（阈值 5000）
+[CAUGHT] I06 [AC3] 把加载态截图截成 10 字节（空壳产物） -> 测试正确地变红了 [FAIL] [交付物] 加载态截图（docs/shots/08_loading.png） 存在=True 字节=10（阈值 1000）
+[CAUGHT] I07 [AC1] 删除会员 360 占位画板 -> 测试正确地变红了 [FAIL] [AC1] 10 帧独立 HTML 全部在交付包内（逐帧点名，缺一即红） 包内 9 帧 / 期望 10 帧 ｜ 缺失 ['f_member360.html'] ｜ 目录 docs/frames/
+[CAUGHT] I08 [AC1] 把 360 画板截成 200 字节（名字在但打不开） -> 测试正确地变红了 [FAIL] [AC1] 会员 360 占位画板文件存在且非空壳（≥8000 字节） f_member360.html 存在=True 字节=200（阈值 8000）
+[CAUGHT] I09 [AC1] 删掉 data-goto360 点击绑定（只留属性＝退回项原样复现） -> 测试正确地变红了 [FAIL] [AC1] index.html 真有读取 data-goto360 的点击绑定（不是只有属性） 事件委托绑定=False ｜ 跳转目标 f_member360.html=True
+[CAUGHT] I10 [AC1] 筛选/排序重渲染时不再带 data-goto360（只有首页 20 行能点） -> 测试正确地变红了 [FAIL] [AC1] 筛选/排序重渲染时也带 data-goto360（只在 JS 区里判，不被静态行骗过） JS 区长度 5228 字节 ｜ 区内含 data-goto360 = False（静态 tbody 不算
+[CAUGHT] I11 [AC1] 360 画板的 __DATA__ 去掉 rows（跳过去只显示「未知会员」） -> 测试正确地变红了 [FAIL] [AC1] 360 画板内嵌全部 25 家企业（任一 ?mid= 都能解析出公司名） 内嵌 rows=0 条（期望 25）｜ 首条 None ｜ JS 读 D.rows=True
+[CAUGHT] I12 [AC1] 360 画板去掉占位声明（变成空壳档案页） -> 测试正确地变红了 [FAIL] [AC1] 360 画板确实是占位画板（占位锚点 + 4 个档案分区 + 待建设 + 返回入口） 逐个核对 {'data-placeholder-note': False, 'id=placeholderN
+[CAUGHT] I13 [AC1] 360 画板只剩 3 个档案分区 -> 测试正确地变红了 [FAIL] [AC1] 360 画板确实是占位画板（占位锚点 + 4 个档案分区 + 待建设 + 返回入口） 逐个核对 {'data-placeholder-note': True, 'id=placeholderNo
+[CAUGHT] I14 [AC1] 返回链接指向不存在的画板（死链接） -> 测试正确地变红了 [FAIL] [AC1] 360 画板里引用的画板文件都真存在（逐条核对，死链接即红） 引用 ['f_mainx.html'] ｜ 不存在的 ['f_mainx.html']
+交付树只读校验：OK 未改动
+INJECT PASS（抓到 14/14，未抓 0，注入失效 0）
