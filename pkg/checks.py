@@ -166,7 +166,16 @@ def _browser_360():
             r["rows_back"] = len(pg.query_selector_all("#tblMembers tbody tr"))
             b.close()
     except Exception as e:
-        r["err"] = "%s: %s" % (type(e).__name__, e)
+        msg = "%s: %s" % (type(e).__name__, e)
+        # 「浏览器二进制没装」是环境缺失，不是交付件缺陷：按 SKIP 处理（不算通过），
+        # 除非显式 --require-browser（交付方自验用严格模式，缺依赖即 FAIL）。
+        # 判据必须区分这两类——否则 Ubuntu 侧一跑就出现红，看起来像交付件坏了。
+        if ("Executable doesn't exist" in msg or "playwright install" in msg) \
+                and os.environ.get("CLAWHUNT_REQUIRE_BROWSER") != "1":
+            return None
+        r["err"] = msg
+        if os.environ.get("CLAWHUNT_REQUIRE_BROWSER") == "1":
+            r["err"] = "[REQUIRE_BROWSER] " + msg
     return r
 
 

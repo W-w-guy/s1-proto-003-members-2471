@@ -12,7 +12,8 @@ from kitlib import docs as D  # noqa: E402
 from kitlib import pii as P  # noqa: E402
 
 SPEC = json.load(open(os.path.join(ROOT, "spec.json"), encoding="utf-8"))
-ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
+# 交付方自验用严格模式：缺浏览器时断言直接红，ACCEPTANCE 里引用的就是严格模式读数
+ENV = dict(os.environ, PYTHONIOENCODING="utf-8", CLAWHUNT_REQUIRE_BROWSER="1")
 
 
 def py(*args):
@@ -22,7 +23,7 @@ def py(*args):
 
 
 def main():
-    rc_v, ver_out = py("tools/verify.py")
+    rc_v, ver_out = py("tools/verify.py", "--require-browser")
     n = len([l for l in ver_out.splitlines() if l.startswith(("[PASS]", "[FAIL]"))])
     W = lambda p, s: open(os.path.join(ROOT, p), "w", encoding="utf-8", newline="\n").write(s)
     W("README.md", D.readme(SPEC, n))

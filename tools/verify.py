@@ -10,6 +10,11 @@ from kitlib import checks  # noqa: E402
 
 
 def main():
+    # --require-browser：交付方自验用严格模式——缺 playwright/chromium 时
+    # 浏览器类断言直接判 FAIL，而不是记 SKIP。买家复跑用默认模式（无浏览器记 SKIP，
+    # 单列「未真跑，不计入通过」，绝不冒充通过）。
+    if "--require-browser" in sys.argv:
+        os.environ["CLAWHUNT_REQUIRE_BROWSER"] = "1"
     try:
         import checks as C
         fn = C.main
